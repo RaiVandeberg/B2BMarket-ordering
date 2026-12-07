@@ -3,10 +3,13 @@ package com.B2BMarket.ordering.presentation;
 import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
+import com.B2BMarket.ordering.application.customer.query.CustomerFilter;
 import com.B2BMarket.ordering.application.customer.query.CustomerOutput;
 import com.B2BMarket.ordering.application.customer.query.CustomerQueryService;
+import com.B2BMarket.ordering.application.customer.query.CustomerSummaryOutput;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,5 +29,10 @@ public class CustomerController {
     public CustomerOutput create(@RequestBody @Valid CustomerInput input){
         UUID customerId = customerManagementApplicationService.create(input);
         return customerQueryService.findById(customerId);
+    }
+
+    @GetMapping
+    public PageModel<CustomerSummaryOutput> findAll(CustomerFilter customerFilter){
+        return PageModel.of(customerQueryService.filter(customerFilter));
     }
 }
