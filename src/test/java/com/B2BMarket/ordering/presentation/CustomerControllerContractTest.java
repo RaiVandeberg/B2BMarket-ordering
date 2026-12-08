@@ -48,8 +48,10 @@ class CustomerControllerContractTest {
     @Test
     public void createCustomerContract(){
         CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
+        UUID customerId = UUID.randomUUID();
+
         Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
-                .thenReturn(UUID.randomUUID());
+                .thenReturn(customerId);
         Mockito.when(customerQueryService.findById(Mockito.any(UUID.class)))
                 .thenReturn(customerOutput);
 
@@ -85,6 +87,7 @@ class CustomerControllerContractTest {
                     .assertThat()
                     .contentType(MediaType.APPLICATION_JSON_VALUE)
                     .statusCode(HttpStatus.CREATED.value())
+                    .header("Location", Matchers.containsString("api/v1/customers/" + customerId))
                     .body(
                         "id", Matchers.notNullValue(),
                         "firstName", Matchers.is("John"),
