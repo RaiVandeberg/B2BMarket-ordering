@@ -5,6 +5,10 @@ import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
 import com.B2BMarket.ordering.application.customer.query.*;
+import com.B2BMarket.ordering.domain.model.DomainException;
+import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsUseException;
+import com.B2BMarket.ordering.domain.model.customer.CustomerId;
+import com.B2BMarket.ordering.domain.model.customer.CustomerNotFoundException;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,7 +117,7 @@ class CustomerControllerContractTest {
     }
 
     @Test
-    public void createCustomerErrorContract(){
+    public void createCustomerError400Contract(){
 
         String jsonInput = """
                 {
@@ -148,13 +152,148 @@ class CustomerControllerContractTest {
                         .statusCode(HttpStatus.BAD_REQUEST.value())
                     .body(
                             "status", Matchers.is(HttpStatus.BAD_REQUEST.value()),
-                            "type", Matchers.is("/erros/invalid-fields"),
+                            "type", Matchers.is("/errors/invalid-fields"),
                             "title", Matchers.notNullValue(),
                             "detail", Matchers.notNullValue(),
                             "instance", Matchers.notNullValue(),
                             "fields", Matchers.notNullValue()
 
                     );
+    }
+
+    @Test
+    public void createCustomerError409Contract(){
+        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+                .thenThrow(new CustomerEmailIsUseException());
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "email": "johndoe@email.com",
+                  "document": "12345",
+                  "phone": "1191234564",
+                  "birthDate": "1991-07-05",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc.given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .post("api/v1/customers")
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.CONFLICT.value())
+                .body(
+                        "status", Matchers.is(HttpStatus.CONFLICT.value()),
+                        "type", Matchers.is("/errors/conflict"),
+                        "title", Matchers.notNullValue(),
+                        "detail", Matchers.notNullValue(),
+                        "instance", Matchers.notNullValue()
+                );
+    }
+
+    @Test
+    public void createCustomerError422Contract(){
+        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+                .thenThrow(new DomainException("Customer cannot be registered"));
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "email": "johndoe@email.com",
+                  "document": "12345",
+                  "phone": "1191234564",
+                  "birthDate": "1991-07-05",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc.given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .post("api/v1/customers")
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value())
+                .body(
+                        "status", Matchers.is(HttpStatus.UNPROCESSABLE_ENTITY.value()),
+                        "type", Matchers.is("/errors/unprocessable-entity"),
+                        "title", Matchers.notNullValue(),
+                        "detail", Matchers.notNullValue(),
+                        "instance", Matchers.notNullValue()
+                );
+    }
+
+    @Test
+    public void createCustomerError500Contract(){
+        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+                .thenThrow(new RuntimeException("Unexpected error"));
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "email": "johndoe@email.com",
+                  "document": "12345",
+                  "phone": "1191234564",
+                  "birthDate": "1991-07-05",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc.given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .post("api/v1/customers")
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .body(
+                        "status", Matchers.is(HttpStatus.INTERNAL_SERVER_ERROR.value()),
+                        "type", Matchers.is("/errors/internal"),
+                        "title", Matchers.notNullValue(),
+                        "detail", Matchers.notNullValue(),
+                        "instance", Matchers.notNullValue()
+                );
     }
 
     @Test
@@ -250,6 +389,31 @@ class CustomerControllerContractTest {
                             "address.city", Matchers.is(address.getCity()),
                             "address.state", Matchers.is(address.getState()),
                             "address.zipCode", Matchers.is(address.getZipCode())
+                    );
+    }
+
+    @Test
+    public void findByIdError404Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.when(customerQueryService.findById(customerId))
+                .thenThrow(new CustomerNotFoundException(new CustomerId(customerId)));
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .get("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.NOT_FOUND.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.NOT_FOUND.value()),
+                            "type", Matchers.is("/errors/not-found"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
                     );
     }
 }
