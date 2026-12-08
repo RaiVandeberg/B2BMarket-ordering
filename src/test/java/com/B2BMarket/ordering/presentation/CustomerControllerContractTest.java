@@ -1,6 +1,7 @@
 package com.B2BMarket.ordering.presentation;
 
 
+import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
 import com.B2BMarket.ordering.application.customer.query.*;
@@ -187,7 +188,7 @@ class CustomerControllerContractTest {
                             "totalElements", Matchers.equalTo(2),
 
                             "content[0].id", Matchers.equalTo(customer1.getId().toString()),
-                            "content[0].firstName", Matchers.is(customer1.getFirstName()),
+                            "content[0].firstName", Matchers.equalTo(customer1.getFirstName()),
                             "content[0].lastName", Matchers.is(customer1.getLastName()),
                             "content[0].email", Matchers.is(customer1.getEmail()),
                             "content[0].document", Matchers.is(customer1.getDocument()),
@@ -199,7 +200,7 @@ class CustomerControllerContractTest {
                             "content[0].archived", Matchers.is(customer1.getArchived()),
 
                             "content[1].id", Matchers.equalTo(customer2.getId().toString()),
-                            "content[1].firstName", Matchers.is(customer2.getFirstName()),
+                            "content[1].firstName", Matchers.equalTo(customer2.getFirstName()),
                             "content[1].lastName", Matchers.is(customer2.getLastName()),
                             "content[1].email", Matchers.is(customer2.getEmail()),
                             "content[1].document", Matchers.is(customer2.getDocument()),
@@ -209,6 +210,46 @@ class CustomerControllerContractTest {
                             "content[1].registeredAt", Matchers.is(customer2.getRegisteredAt().format(dateTimeFormatter)),
                             "content[1].promotionNotificationsAllowed", Matchers.is(customer2.getPromotionNotificationsAllowed()),
                             "content[1].archived", Matchers.is(customer2.getArchived())
+                    );
+    }
+
+    @Test
+    public void findByIdContract(){
+        CustomerOutput customer = CustomerOutputTestDataBuilder.existing().build();
+
+        Mockito.when(customerQueryService.findById(customer.getId()))
+                .thenReturn(customer);
+
+        AddressData address = customer.getAddress();
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .get("api/v1/customers/{customerId}", customer.getId())
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .statusCode(HttpStatus.OK.value())
+                    .body("id", Matchers.equalTo(customer.getId().toString()),
+                            "firstName", Matchers.equalTo(customer.getFirstName()),
+                            "lastName", Matchers.is(customer.getLastName()),
+                            "email", Matchers.is(customer.getEmail()),
+                            "document", Matchers.is(customer.getDocument()),
+                            "phone", Matchers.is(customer.getPhone()),
+                            "birthDate", Matchers.is(customer.getBirthDate().toString()),
+                            "loyaltyPoints", Matchers.is(customer.getLoyaltyPoints()),
+                            "registeredAt", Matchers.is(customer.getRegisteredAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
+                            "archivedAt", Matchers.nullValue(),
+                            "promotionNotificationsAllowed", Matchers.is(customer.getPromotionNotificationsAllowed()),
+                            "archived", Matchers.is(customer.getArchived()),
+                            "address.street", Matchers.is(address.getStreet()),
+                            "address.number", Matchers.is(address.getNumber()),
+                            "address.complement", Matchers.is(address.getComplement()),
+                            "address.neighborhood", Matchers.is(address.getNeighborhood()),
+                            "address.city", Matchers.is(address.getCity()),
+                            "address.state", Matchers.is(address.getState()),
+                            "address.zipCode", Matchers.is(address.getZipCode())
                     );
     }
 }
