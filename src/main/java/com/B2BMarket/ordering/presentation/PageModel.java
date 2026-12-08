@@ -28,7 +28,7 @@ public class PageModel<T> {
                 .number(page.getNumber())
                 .size(page.getSize())
                 .totalPages(page.getTotalPages())
-                .totalElements(page.getNumberOfElements())
+                .totalElements(page.getTotalElements())
                 .build();
     }
 }

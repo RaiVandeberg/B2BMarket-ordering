@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -163,6 +164,8 @@ class CustomerControllerContractTest {
         Mockito.when(customerQueryService.filter(Mockito.any(CustomerFilter.class)))
                 .thenReturn(new PageImpl<>(List.of(customer1, customer2)));
 
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+
         RestAssuredMockMvc
                 .given()
                     .accept(MediaType.APPLICATION_JSON_VALUE)
@@ -179,6 +182,7 @@ class CustomerControllerContractTest {
                             "size", Matchers.equalTo(2),
                             "totalPages", Matchers.equalTo(1),
                             "totalElements", Matchers.equalTo(2),
+
                             "content[0].id", Matchers.equalTo(customer1.getId().toString()),
                             "content[0].firstName", Matchers.is(customer1.getFirstName()),
                             "content[0].lastName", Matchers.is(customer1.getLastName()),
@@ -187,7 +191,10 @@ class CustomerControllerContractTest {
                             "content[0].phone", Matchers.is(customer1.getPhone()),
                             "content[0].birthDate", Matchers.is(customer1.getBirthDate().toString()),
                             "content[0].loyaltyPoints", Matchers.is(customer1.getLoyaltyPoints()),
+                            "content[0].registeredAt", Matchers.is(customer1.getRegisteredAt().format(dateTimeFormatter)),
                             "content[0].promotionNotificationsAllowed", Matchers.is(customer1.getPromotionNotificationsAllowed()),
+                            "content[0].archived", Matchers.is(customer1.getArchived()),
+
                             "content[1].id", Matchers.equalTo(customer2.getId().toString()),
                             "content[1].firstName", Matchers.is(customer2.getFirstName()),
                             "content[1].lastName", Matchers.is(customer2.getLastName()),
@@ -196,7 +203,9 @@ class CustomerControllerContractTest {
                             "content[1].phone", Matchers.is(customer2.getPhone()),
                             "content[1].birthDate", Matchers.is(customer2.getBirthDate().toString()),
                             "content[1].loyaltyPoints", Matchers.is(customer2.getLoyaltyPoints()),
-                            "content[1].promotionNotificationsAllowed", Matchers.is(customer2.getPromotionNotificationsAllowed())
+                            "content[1].registeredAt", Matchers.is(customer2.getRegisteredAt().format(dateTimeFormatter)),
+                            "content[1].promotionNotificationsAllowed", Matchers.is(customer2.getPromotionNotificationsAllowed()),
+                            "content[1].archived", Matchers.is(customer2.getArchived())
                     );
     }
 }
