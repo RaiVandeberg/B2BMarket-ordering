@@ -4,9 +4,11 @@ package com.B2BMarket.ordering.presentation;
 import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
+import com.B2BMarket.ordering.application.customer.management.CustomerUpdateInput;
 import com.B2BMarket.ordering.application.customer.query.*;
 import com.B2BMarket.ordering.domain.model.DomainException;
-import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsUseException;
+import com.B2BMarket.ordering.domain.model.customer.CustomerArchivedException;
+import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsInUseException;
 import com.B2BMarket.ordering.domain.model.customer.CustomerId;
 import com.B2BMarket.ordering.domain.model.customer.CustomerNotFoundException;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
@@ -164,7 +166,7 @@ class CustomerControllerContractTest {
     @Test
     public void createCustomerError409Contract(){
         Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
-                .thenThrow(new CustomerEmailIsUseException());
+                .thenThrow(new CustomerEmailIsInUseException());
 
         String jsonInput = """
                 {
@@ -411,6 +413,345 @@ class CustomerControllerContractTest {
                     .body(
                             "status", Matchers.is(HttpStatus.NOT_FOUND.value()),
                             "type", Matchers.is("/errors/not-found"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void updateCustomerContract(){
+        CustomerOutput customer = CustomerOutputTestDataBuilder.existing().build();
+
+        Mockito.when(customerQueryService.findById(customer.getId()))
+                .thenReturn(customer);
+
+        AddressData address = customer.getAddress();
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "phone": "1191234564",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .put("api/v1/customers/{customerId}", customer.getId())
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .statusCode(HttpStatus.OK.value())
+                    .body("id", Matchers.equalTo(customer.getId().toString()),
+                            "firstName", Matchers.equalTo(customer.getFirstName()),
+                            "lastName", Matchers.is(customer.getLastName()),
+                            "email", Matchers.is(customer.getEmail()),
+                            "document", Matchers.is(customer.getDocument()),
+                            "phone", Matchers.is(customer.getPhone()),
+                            "birthDate", Matchers.is(customer.getBirthDate().toString()),
+                            "loyaltyPoints", Matchers.is(customer.getLoyaltyPoints()),
+                            "registeredAt", Matchers.is(customer.getRegisteredAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
+                            "archivedAt", Matchers.nullValue(),
+                            "promotionNotificationsAllowed", Matchers.is(customer.getPromotionNotificationsAllowed()),
+                            "archived", Matchers.is(customer.getArchived()),
+                            "address.street", Matchers.is(address.getStreet()),
+                            "address.number", Matchers.is(address.getNumber()),
+                            "address.complement", Matchers.is(address.getComplement()),
+                            "address.neighborhood", Matchers.is(address.getNeighborhood()),
+                            "address.city", Matchers.is(address.getCity()),
+                            "address.state", Matchers.is(address.getState()),
+                            "address.zipCode", Matchers.is(address.getZipCode())
+                    );
+
+        Mockito.verify(customerManagementApplicationService)
+                .update(Mockito.eq(customer.getId()), Mockito.any(CustomerUpdateInput.class));
+    }
+
+    @Test
+    public void updateCustomerError400Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        String jsonInput = """
+                {
+                  "firstName": "",
+                  "lastName": "Doe",
+                  "phone": "1191234564",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .put("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.BAD_REQUEST.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.BAD_REQUEST.value()),
+                            "type", Matchers.is("/errors/invalid-fields"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue(),
+                            "fields.firstName", Matchers.notNullValue(),
+                            "fields.'address.street'", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void updateCustomerError404Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new CustomerNotFoundException(new CustomerId(customerId)))
+                .when(customerManagementApplicationService)
+                .update(Mockito.eq(customerId), Mockito.any(CustomerUpdateInput.class));
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "phone": "1191234564",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .put("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.NOT_FOUND.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.NOT_FOUND.value()),
+                            "type", Matchers.is("/errors/not-found"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void updateCustomerError409Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new CustomerEmailIsInUseException())
+                .when(customerManagementApplicationService)
+                .update(Mockito.eq(customerId), Mockito.any(CustomerUpdateInput.class));
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "phone": "1191234564",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .put("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.CONFLICT.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.CONFLICT.value()),
+                            "type", Matchers.is("/errors/conflict"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void updateCustomerError422Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new CustomerArchivedException())
+                .when(customerManagementApplicationService)
+                .update(Mockito.eq(customerId), Mockito.any(CustomerUpdateInput.class));
+
+        String jsonInput = """
+                {
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "phone": "1191234564",
+                  "promotionNotificationsAllowed": false,
+                  "address": {
+                    "street": "Bourbon Street",
+                    "number": "2000",
+                    "complement": "apt 122",
+                    "neighborhood": "North Ville",
+                    "city": "Yostfort",
+                    "state": "South Carolina",
+                    "zipCode": "12321"
+                  }
+                }
+                """;
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .body(jsonInput)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .put("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.UNPROCESSABLE_ENTITY.value()),
+                            "type", Matchers.is("/errors/unprocessable-entity"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void deleteCustomerContract(){
+        UUID customerId = UUID.randomUUID();
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .delete("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .statusCode(HttpStatus.NO_CONTENT.value());
+
+        Mockito.verify(customerManagementApplicationService).archive(customerId);
+    }
+
+    @Test
+    public void deleteCustomerError404Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new CustomerNotFoundException(new CustomerId(customerId)))
+                .when(customerManagementApplicationService)
+                .archive(customerId);
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .delete("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.NOT_FOUND.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.NOT_FOUND.value()),
+                            "type", Matchers.is("/errors/not-found"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void deleteCustomerError422Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new CustomerArchivedException())
+                .when(customerManagementApplicationService)
+                .archive(customerId);
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .delete("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.UNPROCESSABLE_ENTITY.value()),
+                            "type", Matchers.is("/errors/unprocessable-entity"),
+                            "title", Matchers.notNullValue(),
+                            "detail", Matchers.notNullValue(),
+                            "instance", Matchers.notNullValue()
+                    );
+    }
+
+    @Test
+    public void deleteCustomerError500Contract(){
+        UUID customerId = UUID.randomUUID();
+
+        Mockito.doThrow(new RuntimeException("Unexpected error"))
+                .when(customerManagementApplicationService)
+                .archive(customerId);
+
+        RestAssuredMockMvc
+                .given()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                    .delete("api/v1/customers/{customerId}", customerId)
+                .then()
+                    .assertThat()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                    .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                    .body(
+                            "status", Matchers.is(HttpStatus.INTERNAL_SERVER_ERROR.value()),
+                            "type", Matchers.is("/errors/internal"),
                             "title", Matchers.notNullValue(),
                             "detail", Matchers.notNullValue(),
                             "instance", Matchers.notNullValue()

@@ -3,7 +3,7 @@ package com.B2BMarket.ordering.presentation;
 import com.B2BMarket.ordering.domain.model.DomainEntityNotFoundException;
 import com.B2BMarket.ordering.domain.model.DomainException;
 import com.B2BMarket.ordering.domain.model.customer.CustomerAlreadyHaveShoppingCartException;
-import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsUseException;
+import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsInUseException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -65,7 +65,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problemDetail;
     }
 
-    @ExceptionHandler({CustomerEmailIsUseException.class, CustomerAlreadyHaveShoppingCartException.class})
+    @ExceptionHandler({CustomerEmailIsInUseException.class, CustomerAlreadyHaveShoppingCartException.class})
     public ProblemDetail handleConflict(DomainException ex) {
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problemDetail.setTitle("Conflict");

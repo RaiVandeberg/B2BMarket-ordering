@@ -3,6 +3,7 @@ package com.B2BMarket.ordering.presentation;
 import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
+import com.B2BMarket.ordering.application.customer.management.CustomerUpdateInput;
 import com.B2BMarket.ordering.application.customer.query.CustomerFilter;
 import com.B2BMarket.ordering.application.customer.query.CustomerOutput;
 import com.B2BMarket.ordering.application.customer.query.CustomerQueryService;
@@ -49,5 +50,17 @@ public class CustomerController {
     @GetMapping("/{customerId}")
     public CustomerOutput findById(@PathVariable UUID customerId){
         return customerQueryService.findById(customerId);
+    }
+
+    @PutMapping("/{customerId}")
+    public CustomerOutput update(@PathVariable UUID customerId, @RequestBody @Valid CustomerUpdateInput input){
+        customerManagementApplicationService.update(customerId, input);
+        return customerQueryService.findById(customerId);
+    }
+
+    @DeleteMapping("/{customerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID customerId){
+        customerManagementApplicationService.archive(customerId);
     }
 }

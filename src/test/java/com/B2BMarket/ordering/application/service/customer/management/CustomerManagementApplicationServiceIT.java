@@ -213,7 +213,7 @@ class CustomerManagementApplicationServiceIT {
                 .build();
         customerManagementApplicationService.create(secondInput);
 
-        Assertions.assertThatExceptionOfType(CustomerEmailIsUseException.class)
+        Assertions.assertThatExceptionOfType(CustomerEmailIsInUseException.class)
                 .isThrownBy(() -> customerManagementApplicationService.changeEmail(firstCustomerId, "janedoe@email.com"));
     }
 
