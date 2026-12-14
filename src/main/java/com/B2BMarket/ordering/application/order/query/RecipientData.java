@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class RecipientData {
-    private String firstname;
-    private String lastname;
+    private String firstName;
+    private String lastName;
     private String document;
     private String phone;
 }

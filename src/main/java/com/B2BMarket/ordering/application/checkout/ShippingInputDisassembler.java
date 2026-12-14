@@ -18,8 +18,8 @@ class ShippingInputDisassembler {
                 .expectedDate(shippingCalculationResult.expectedDate())
                 .recipient(Recipient.builder()
                         .fullName(new FullName(
-                                shippingInput.getRecipient().getFirstname(),
-                                shippingInput.getRecipient().getLastname()))
+                                shippingInput.getRecipient().getFirstName(),
+                                shippingInput.getRecipient().getLastName()))
                         .document(new Document(shippingInput.getRecipient().getDocument()))
                         .phone(new Phone(shippingInput.getRecipient().getPhone()))
                         .build())
