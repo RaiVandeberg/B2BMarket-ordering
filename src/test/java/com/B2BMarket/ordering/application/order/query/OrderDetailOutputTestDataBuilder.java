@@ -29,7 +29,7 @@ public class OrderDetailOutputTestDataBuilder {
       .phone("1191234564")
       .build())
     .totalItems(2)
-    .totalAmount(new BigDecimal("39.98"))
+    .totalAmount(new BigDecimal("60.48"))
     .placedAt(OffsetDateTime.now())
     .paidAt(null)
     .canceledAt(null)
@@ -40,8 +40,8 @@ public class OrderDetailOutputTestDataBuilder {
       .cost(new BigDecimal("20.5"))
       .expectedDate(LocalDate.now().plusDays(2))
       .recipient(RecipientData.builder()
-        .firstname("John")
-        .lastname("Doe")
+        .firstName("John")
+        .lastName("Doe")
         .document("12345")
         .phone("5511912341234")
         .build())
@@ -82,7 +82,7 @@ public class OrderDetailOutputTestDataBuilder {
     .productName("Notebook Dive Gamer X11")
     .price(new BigDecimal("19.99"))
     .quantity(2)
-    .totalAmount(new BigDecimal("41.98"))
+    .totalAmount(new BigDecimal("39.98"))
     .build());
   return items;
  }

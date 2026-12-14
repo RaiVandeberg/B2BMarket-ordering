@@ -23,7 +23,7 @@ Contract.make {
                         phone: "1191234564"
                 ],
                 totalItems: 2,
-                totalAmount: 41.98,
+                totalAmount: 60.48,
                 placedAt: anyIso8601WithOffset(),
                 canceledAt: null,
                 paidAt: null,
@@ -72,7 +72,7 @@ Contract.make {
                                 price: 19.99,
                                 productName: "Notebook Dive Gamer X11",
                                 quantity: 2,
-                                totalAmount: 19.99
+                                totalAmount: 39.98
                         ]
                 ]
         ])
