@@ -8,7 +8,11 @@ import com.B2BMarket.ordering.application.order.query.OrderDetailOutput;
 import com.B2BMarket.ordering.application.order.query.OrderFilter;
 import com.B2BMarket.ordering.application.order.query.OrderQueryService;
 import com.B2BMarket.ordering.application.order.query.OrderSummaryOutput;
+import com.B2BMarket.ordering.domain.model.customer.CustomerNotFoundException;
+import com.B2BMarket.ordering.domain.model.product.ProductNotFoundException;
+import com.B2BMarket.ordering.domain.model.shoppingcart.ShoppingCartNotFoundException;
 import com.B2BMarket.ordering.presentation.PageModel;
+import com.B2BMarket.ordering.presentation.UnprocessableEntityException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,14 +40,24 @@ public class OrderController {
     @PostMapping(consumes = "application/vnd.order-with-product.v1+json")
     @ResponseStatus(HttpStatus.CREATED)
     public OrderDetailOutput createWithProduct(@Valid @RequestBody BuyNowInput input) {
-        String orderId = buyNowApplicationService.buyNow(input);
+        String orderId;
+        try {
+            orderId = buyNowApplicationService.buyNow(input);
+        } catch (CustomerNotFoundException | ProductNotFoundException e) {
+            throw new UnprocessableEntityException(e.getMessage(), e);
+        }
         return orderQueryService.findById(orderId);
     }
 
     @PostMapping(consumes = "application/vnd.order-with-shopping-cart.v1+json")
     @ResponseStatus(HttpStatus.CREATED)
     public OrderDetailOutput createWithShoppingCart(@Valid @RequestBody CheckoutInput input) {
-        String orderId = checkoutApplicationService.checkout(input);
+        String orderId;
+        try {
+            orderId = checkoutApplicationService.checkout(input);
+        } catch (CustomerNotFoundException | ShoppingCartNotFoundException e) {
+            throw new UnprocessableEntityException(e.getMessage(), e);
+        }
         return orderQueryService.findById(orderId);
     }
 

@@ -4,6 +4,9 @@ import com.B2BMarket.ordering.application.shoppingcart.management.ShoppingCartIt
 import com.B2BMarket.ordering.application.shoppingcart.management.ShoppingCartManagementApplicationService;
 import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartOutput;
 import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartQueryService;
+import com.B2BMarket.ordering.domain.model.customer.CustomerNotFoundException;
+import com.B2BMarket.ordering.domain.model.product.ProductNotFoundException;
+import com.B2BMarket.ordering.presentation.UnprocessableEntityException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +30,12 @@ public class ShoppingCartController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ShoppingCartOutput create(@RequestBody @Valid ShoppingCartInput input, HttpServletResponse httpServletResponse) {
-        UUID shoppingCartId = managementService.createNew(input.getCustomerId());
+        UUID shoppingCartId;
+        try {
+            shoppingCartId = managementService.createNew(input.getCustomerId());
+        } catch (CustomerNotFoundException e) {
+            throw new UnprocessableEntityException(e.getMessage(), e);
+        }
 
         UriComponentsBuilder builder = fromMethodCall(on(ShoppingCartController.class).getById(shoppingCartId));
         httpServletResponse.addHeader("Location", builder.toUriString());
@@ -63,7 +71,11 @@ public class ShoppingCartController {
     public void addItem(@PathVariable UUID shoppingCartId,
                         @RequestBody @Valid ShoppingCartItemInput input) {
         input.setShoppingCartId(shoppingCartId);
-        managementService.addItem(input);
+        try {
+            managementService.addItem(input);
+        } catch (ProductNotFoundException e) {
+            throw new UnprocessableEntityException(e.getMessage(), e);
+        }
     }
 
     @DeleteMapping("/{shoppingCartId}/items/{itemId}")
