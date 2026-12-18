@@ -20,6 +20,10 @@ Contract.make {
         status 201
         headers {
             contentType('application/json')
+            header("Location", value(
+                    stub("http://localhost/api/v1/shopping-carts/ad265aa3-c77d-46e9-9782-b70c487c1e17"),
+                    test(regex(".*/api/v1/shopping-carts/[a-f0-9-]{36}"))
+            ))
         }
         body([
                 id: anyUuid(),

@@ -4,12 +4,17 @@ import com.B2BMarket.ordering.application.shoppingcart.management.ShoppingCartIt
 import com.B2BMarket.ordering.application.shoppingcart.management.ShoppingCartManagementApplicationService;
 import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartOutput;
 import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartQueryService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.UUID;
+
+import static org.springframework.web.servlet.mvc.method.annotation.MvcUriComponentsBuilder.fromMethodCall;
+import static org.springframework.web.servlet.mvc.method.annotation.MvcUriComponentsBuilder.on;
 
 @RestController
 @RequestMapping("/api/v1/shopping-carts")
@@ -21,8 +26,12 @@ public class ShoppingCartController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ShoppingCartOutput create(@RequestBody @Valid ShoppingCartInput input) {
+    public ShoppingCartOutput create(@RequestBody @Valid ShoppingCartInput input, HttpServletResponse httpServletResponse) {
         UUID shoppingCartId = managementService.createNew(input.getCustomerId());
+
+        UriComponentsBuilder builder = fromMethodCall(on(ShoppingCartController.class).getById(shoppingCartId));
+        httpServletResponse.addHeader("Location", builder.toUriString());
+
         return queryService.findById(shoppingCartId);
     }
 
