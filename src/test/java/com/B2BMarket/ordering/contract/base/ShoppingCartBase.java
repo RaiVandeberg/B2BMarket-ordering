@@ -9,7 +9,7 @@ import com.B2BMarket.ordering.domain.model.product.ProductId;
 import com.B2BMarket.ordering.domain.model.product.ProductOutOfStockException;
 import com.B2BMarket.ordering.domain.model.shoppingcart.ShoppingCartId;
 import com.B2BMarket.ordering.domain.model.shoppingcart.ShoppingCartNotFoundException;
-import com.B2BMarket.ordering.presentation.ShoppingCartController;
+import com.B2BMarket.ordering.presentation.shoppingcart.ShoppingCartController;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;

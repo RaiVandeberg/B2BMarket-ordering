@@ -1,4 +1,4 @@
-package com.B2BMarket.ordering.presentation;
+package com.B2BMarket.ordering.presentation.customer;
 
 import com.B2BMarket.ordering.application.commons.AddressData;
 import com.B2BMarket.ordering.application.customer.management.CustomerInput;
@@ -8,13 +8,13 @@ import com.B2BMarket.ordering.application.customer.query.CustomerFilter;
 import com.B2BMarket.ordering.application.customer.query.CustomerOutput;
 import com.B2BMarket.ordering.application.customer.query.CustomerQueryService;
 import com.B2BMarket.ordering.application.customer.query.CustomerSummaryOutput;
+import com.B2BMarket.ordering.presentation.PageModel;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.MvcUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.OffsetDateTime;

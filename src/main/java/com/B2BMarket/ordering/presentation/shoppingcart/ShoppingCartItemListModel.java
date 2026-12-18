@@ -1,4 +1,4 @@
-package com.B2BMarket.ordering.presentation;
+package com.B2BMarket.ordering.presentation.shoppingcart;
 
 import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartItemOutput;
 import lombok.AllArgsConstructor;

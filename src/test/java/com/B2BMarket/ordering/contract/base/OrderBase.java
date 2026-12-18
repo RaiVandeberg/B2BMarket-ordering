@@ -10,7 +10,7 @@ import com.B2BMarket.ordering.application.order.query.OrderQueryService;
 import com.B2BMarket.ordering.application.order.query.OrderSummaryOutputTestDataBuilder;
 import com.B2BMarket.ordering.domain.model.order.OrderId;
 import com.B2BMarket.ordering.domain.model.order.OrderNotFoundException;
-import com.B2BMarket.ordering.presentation.OrderController;
+import com.B2BMarket.ordering.presentation.order.OrderController;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;

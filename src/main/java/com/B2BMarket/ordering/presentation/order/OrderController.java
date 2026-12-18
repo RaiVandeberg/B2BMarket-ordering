@@ -1,4 +1,4 @@
-package com.B2BMarket.ordering.presentation;
+package com.B2BMarket.ordering.presentation.order;
 
 import com.B2BMarket.ordering.application.checkout.BuyNowApplicationService;
 import com.B2BMarket.ordering.application.checkout.BuyNowInput;
@@ -8,6 +8,7 @@ import com.B2BMarket.ordering.application.order.query.OrderDetailOutput;
 import com.B2BMarket.ordering.application.order.query.OrderFilter;
 import com.B2BMarket.ordering.application.order.query.OrderQueryService;
 import com.B2BMarket.ordering.application.order.query.OrderSummaryOutput;
+import com.B2BMarket.ordering.presentation.PageModel;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

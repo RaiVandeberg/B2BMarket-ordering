@@ -1,4 +1,4 @@
-package com.B2BMarket.ordering.presentation;
+package com.B2BMarket.ordering.presentation.shoppingcart;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
