@@ -5,11 +5,14 @@ import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersis
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import com.B2BMarket.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
 import com.B2BMarket.ordering.utils.B2BMarketResourceUtils;
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.extension.responsetemplating.ResponseTemplateTransformer;
 import io.restassured.RestAssured;
 import io.restassured.config.JsonConfig;
 import io.restassured.path.json.config.JsonPathConfig;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +23,7 @@ import org.springframework.http.MediaType;
 
 import java.util.UUID;
 
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static io.restassured.config.JsonConfig.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -38,6 +42,9 @@ public class OrderControllerIT {
 
     private static final UUID validCustomerId = UUID.fromString("6e148bd5-47f6-4022-b9da-07cfaa294f7a");
 
+    private WireMockServer wireMockProductCatalog;
+    private WireMockServer wireMockRapidex;
+
     @BeforeEach
     public void setup() {
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
@@ -46,6 +53,26 @@ public class OrderControllerIT {
         RestAssured.config().jsonConfig(jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL));
 
         initDatabase();
+
+        wireMockRapidex = new WireMockServer(options()
+                    .port(8780)
+                    .usingFilesUnderDirectory("src/test/resources/wiremock/rapidex")
+                    .extensions(new ResponseTemplateTransformer(true)));
+
+        wireMockProductCatalog = new WireMockServer(options()
+                    .port(8781)
+                    .usingFilesUnderDirectory("src/test/resources/wiremock/product-catalog")
+                    .extensions(new ResponseTemplateTransformer(true)));
+
+        wireMockRapidex.start();
+        wireMockProductCatalog.start();
+
+    }
+
+    @AfterEach
+    public void after() {
+        wireMockRapidex.stop();
+        wireMockProductCatalog.stop();
     }
 
     private void initDatabase() {
@@ -88,6 +115,22 @@ public class OrderControllerIT {
     @Test
     public void shouldNotCreateOrderUsingProductWhenCustomerWasNotFound() {
         String json = B2BMarketResourceUtils.readContent("json/create-order-with-product-and-invalid-customer.json");
+        RestAssured
+            .given()
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .contentType("application/vnd.order-with-product.v1+json")
+                .body(json)
+            .when()
+                .post("/api/v1/orders")
+            .then()
+                .assertThat()
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+                .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value());
+    }
+
+    @Test
+    public void shouldNotCreateOrderUsingProductWhenProductWasNotFound() {
+        String json = B2BMarketResourceUtils.readContent("json/create-order-with-product-and-invalid-product.json");
         RestAssured
             .given()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
