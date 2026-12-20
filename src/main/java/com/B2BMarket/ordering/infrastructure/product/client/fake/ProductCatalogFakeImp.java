@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-@Component
+//@Component
 public class ProductCatalogFakeImp implements ProductCatalogService {
     @Override
     public Optional<Product> ofId(ProductId productId) {
