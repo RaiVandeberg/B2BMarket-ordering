@@ -6,6 +6,7 @@ import com.B2BMarket.ordering.application.customer.management.CustomerInput;
 import com.B2BMarket.ordering.application.customer.management.CustomerManagementApplicationService;
 import com.B2BMarket.ordering.application.customer.management.CustomerUpdateInput;
 import com.B2BMarket.ordering.application.customer.query.*;
+import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartQueryService;
 import com.B2BMarket.ordering.domain.model.DomainException;
 import com.B2BMarket.ordering.domain.model.customer.CustomerArchivedException;
 import com.B2BMarket.ordering.domain.model.customer.CustomerEmailIsInUseException;
@@ -42,6 +43,9 @@ class CustomerControllerContractTest {
 
     @MockitoBean
     private CustomerQueryService customerQueryService;
+
+    @MockitoBean
+    private ShoppingCartQueryService shoppingCartQueryService;
 
     @BeforeEach
     public void setUpAll() {

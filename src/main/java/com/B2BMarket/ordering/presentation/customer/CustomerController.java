@@ -8,6 +8,8 @@ import com.B2BMarket.ordering.application.customer.query.CustomerFilter;
 import com.B2BMarket.ordering.application.customer.query.CustomerOutput;
 import com.B2BMarket.ordering.application.customer.query.CustomerQueryService;
 import com.B2BMarket.ordering.application.customer.query.CustomerSummaryOutput;
+import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartOutput;
+import com.B2BMarket.ordering.application.shoppingcart.query.ShoppingCartQueryService;
 import com.B2BMarket.ordering.presentation.PageModel;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -30,6 +32,7 @@ public class CustomerController {
 
     private final CustomerManagementApplicationService customerManagementApplicationService;
     private final CustomerQueryService customerQueryService;
+    private final ShoppingCartQueryService shoppingCartQueryService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -50,6 +53,11 @@ public class CustomerController {
     @GetMapping("/{customerId}")
     public CustomerOutput findById(@PathVariable UUID customerId){
         return customerQueryService.findById(customerId);
+    }
+
+    @GetMapping("/{customerId}/shopping-cart")
+    public ShoppingCartOutput findShoppingCartByCustomerId(@PathVariable UUID customerId) {
+        return shoppingCartQueryService.findByCustomerId(customerId);
     }
 
     @PutMapping("/{customerId}")
