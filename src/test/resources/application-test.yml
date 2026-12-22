@@ -18,6 +18,6 @@ spring:
 B2BMarket:
   integrations:
     shipping.provider: "RAPIDEX"
-    rapidex.url: "http://localhost:8780"
+    rapidex.url: "http://localhost:8782"
     product-catalog.url: "http://localhost:8781"
 
