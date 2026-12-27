@@ -14,7 +14,8 @@
   "response": {
     "status": 200,
     "headers": {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Connection": "close"
     },
     "jsonBody": {
       "deliveryCost": "35.00",
