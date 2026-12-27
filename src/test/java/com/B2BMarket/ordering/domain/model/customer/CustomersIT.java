@@ -46,7 +46,7 @@ class CustomersIT {
                 s -> assertThat(s.id()).isEqualTo(customerId),
                 s -> assertThat(s.fullName().firstName()).isEqualTo("John"),
                 s -> assertThat(s.fullName().lastName()).isEqualTo("Doe"),
-                s -> assertThat(s.email().value()).isEqualTo("johndoe@email.com"),
+                s -> assertThat(s.email()).isEqualTo(customer.email()),
                 s -> assertThat(s.phone().value()).isEqualTo("478-256-2604"),
                 s -> assertThat(s.document().value()).isEqualTo("255-08-0578"),
                 s -> assertThat(s.isPromotionNotificationsAllowed()).isTrue(),
@@ -118,7 +118,7 @@ class CustomersIT {
         Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
-        Optional<Customer> found = customers.ofEmail(new Email("johndoe@email.com"));
+        Optional<Customer> found = customers.ofEmail(customer.email());
 
         assertThat(found).isPresent();
         assertThat(found.get().id()).isEqualTo(customer.id());

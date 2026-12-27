@@ -42,7 +42,7 @@ class CustomersPersistenceProviderIT {
 
         Assertions.assertThat(persistenceEntity.getFirstName()).isEqualTo("John");
         Assertions.assertThat(persistenceEntity.getLastName()).isEqualTo("Doe");
-        Assertions.assertThat(persistenceEntity.getEmail()).isEqualTo("johndoe@email.com");
+        Assertions.assertThat(persistenceEntity.getEmail()).isEqualTo(customer.email().value());
         Assertions.assertThat(persistenceEntity.getPhone()).isEqualTo("478-256-2604");
         Assertions.assertThat(persistenceEntity.getDocument()).isEqualTo("255-08-0578");
         Assertions.assertThat(persistenceEntity.getPromotionNotificationsAllowed()).isTrue();
@@ -98,7 +98,7 @@ class CustomersPersistenceProviderIT {
         Assertions.assertThat(found.id()).isEqualTo(customer.id());
         Assertions.assertThat(found.fullName().firstName()).isEqualTo("John");
         Assertions.assertThat(found.fullName().lastName()).isEqualTo("Doe");
-        Assertions.assertThat(found.email().value()).isEqualTo("johndoe@email.com");
+        Assertions.assertThat(found.email()).isEqualTo(customer.email());
         Assertions.assertThat(found.phone().value()).isEqualTo("478-256-2604");
         Assertions.assertThat(found.document().value()).isEqualTo("255-08-0578");
         Assertions.assertThat(found.isPromotionNotificationsAllowed()).isTrue();
