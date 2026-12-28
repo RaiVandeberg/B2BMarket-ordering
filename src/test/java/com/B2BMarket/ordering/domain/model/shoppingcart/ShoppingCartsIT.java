@@ -2,6 +2,7 @@ package com.B2BMarket.ordering.domain.model.shoppingcart;
 
 import com.B2BMarket.ordering.domain.model.commons.Money;
 import com.B2BMarket.ordering.domain.model.commons.Quantity;
+import com.B2BMarket.ordering.domain.model.customer.Customer;
 import com.B2BMarket.ordering.domain.model.customer.CustomerId;
 import com.B2BMarket.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.B2BMarket.ordering.domain.model.customer.Customers;
@@ -77,8 +78,11 @@ class ShoppingCartsIT {
     public void shouldCountCarts() {
         assertThat(shoppingCarts.count()).isZero();
 
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customers.add(customer);
+
         ShoppingCart cart1 = ShoppingCartTestDataBuilder.aShoppingCart().build();
-        ShoppingCart cart2 = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        ShoppingCart cart2 = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
 
         shoppingCarts.add(cart1);
         shoppingCarts.add(cart2);

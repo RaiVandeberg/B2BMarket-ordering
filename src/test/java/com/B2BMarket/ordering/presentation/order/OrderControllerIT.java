@@ -4,12 +4,10 @@ import com.B2BMarket.ordering.application.checkout.BuyNowInput;
 import com.B2BMarket.ordering.application.checkout.BuyNowInputTestDataBuilder;
 import com.B2BMarket.ordering.application.order.query.OrderDetailOutput;
 import com.B2BMarket.ordering.domain.model.order.OrderId;
-import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
 import com.B2BMarket.ordering.infrastructure.persistence.order.OrderPersistenceEntity;
 import com.B2BMarket.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
 import com.B2BMarket.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntity;
 import com.B2BMarket.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
-import com.B2BMarket.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntityTestDataBuilder;
 import com.B2BMarket.ordering.utils.B2BMarketResourceUtils;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.extension.responsetemplating.ResponseTemplateTransformer;
@@ -46,9 +44,6 @@ public class OrderControllerIT {
     private int port;
 
     @Autowired
-    private CustomerPersistenceEntityRepository customerRepository;
-
-    @Autowired
     private OrderPersistenceEntityRepository orderRepository;
 
     @Autowired
@@ -58,7 +53,7 @@ public class OrderControllerIT {
 
     private static final UUID validProductId = UUID.fromString("fffe6ec2-7103-48b3-8e4f-3b58e43fb75a");
 
-    private static final UUID validShoppingCartId = UUID.fromString("277297bf-e586-4389-9f21-b3ce0c3f6580");
+    private static final UUID validShoppingCartId = UUID.fromString("4f31582a-66e6-4601-a9d3-ff608c2d4461");
 
     private WireMockServer wireMockProductCatalog;
     private WireMockServer wireMockRapidex;
@@ -200,13 +195,6 @@ public class OrderControllerIT {
 
     @Test
     public void shouldCreateOrderUsingShoppingCart() {
-        shoppingCartRepository.saveAndFlush(
-                ShoppingCartPersistenceEntityTestDataBuilder.existingShoppingCart()
-                        .id(validShoppingCartId)
-                        .customer(customerRepository.getReferenceById(validCustomerId))
-                        .build()
-        );
-
         String json = B2BMarketResourceUtils.readContent("json/create-order-with-shopping-cart.json");
 
         String createdOrderId = RestAssured
@@ -230,7 +218,7 @@ public class OrderControllerIT {
 
         OrderPersistenceEntity createdOrder = orderRepository.findById(new OrderId(createdOrderId).value().toLong()).orElseThrow();
         Assertions.assertThat(createdOrder.getCustomerId()).isEqualTo(validCustomerId);
-        Assertions.assertThat(createdOrder.getTotalItems()).isEqualTo(3);
+        Assertions.assertThat(createdOrder.getTotalItems()).isEqualTo(2);
         Assertions.assertThat(createdOrder.getStatus()).isEqualTo("PLACED");
 
         ShoppingCartPersistenceEntity shoppingCart = shoppingCartRepository.findById(validShoppingCartId).orElseThrow();

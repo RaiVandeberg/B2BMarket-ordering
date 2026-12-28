@@ -51,7 +51,9 @@ class ShoppingCartsPersistenceProviderIT {
 
     @Test
     public void shouldPersistShoppingCartAndSaveAllFieldsCorrectly() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         ShoppingCartPersistenceEntity persistenceEntity = entityRepository.findById(cart.id().value()).orElseThrow();
@@ -68,7 +70,9 @@ class ShoppingCartsPersistenceProviderIT {
 
     @Test
     public void shouldUpdateCartAndIncrementVersion() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         cart = persistenceProvider.ofId(cart.id()).orElseThrow();
@@ -82,7 +86,9 @@ class ShoppingCartsPersistenceProviderIT {
 
     @Test
     public void shouldFindCartByIdWithCompleteMapping() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         ShoppingCart found = persistenceProvider.ofId(cart.id()).orElseThrow();
@@ -113,7 +119,9 @@ class ShoppingCartsPersistenceProviderIT {
 
     @Test
     public void shouldRemoveCart() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         Assertions.assertThat(persistenceProvider.exists(cart.id())).isTrue();
@@ -125,7 +133,9 @@ class ShoppingCartsPersistenceProviderIT {
 
     @Test
     public void shouldCountAndCheckExistence() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         Assertions.assertThat(persistenceProvider.count()).isGreaterThanOrEqualTo(1);
@@ -135,7 +145,9 @@ class ShoppingCartsPersistenceProviderIT {
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void shouldAddFindAndNotFailWhenNoTransaction() {
-        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customersPersistenceProvider.add(customer);
+        ShoppingCart cart = ShoppingCartTestDataBuilder.aShoppingCart().customerId(customer.id()).build();
         persistenceProvider.add(cart);
 
         Assertions.assertThatNoException().isThrownBy(() -> {

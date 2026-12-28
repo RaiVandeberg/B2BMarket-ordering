@@ -47,7 +47,7 @@ public class ShoppingCartControllerIT {
     @Autowired
     private ShoppingCartQueryService shoppingCartQueryService;
 
-    private static final UUID validCustomerId = UUID.fromString("6e148bd5-47f6-4022-b9da-07cfaa294f7a");
+    private static final UUID customerWithEmptyShoppingCartId = UUID.fromString("5f6b7d8e-9c0a-1b2d-3c4a-5f6b7d8e9c0a");
 
     private static final UUID customerWithoutShoppingCartId = UUID.fromString("3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d");
 
@@ -132,7 +132,7 @@ public class ShoppingCartControllerIT {
         shoppingCartRepository.saveAndFlush(
                 ShoppingCartPersistenceEntityTestDataBuilder.existingShoppingCart()
                         .id(validShoppingCartId)
-                        .customer(customerRepository.getReferenceById(validCustomerId))
+                        .customer(customerRepository.getReferenceById(customerWithEmptyShoppingCartId))
                         .totalAmount(BigDecimal.ZERO)
                         .totalItems(0)
                         .items(new HashSet<>())
