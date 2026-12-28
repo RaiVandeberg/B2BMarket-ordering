@@ -2,7 +2,6 @@ package com.B2BMarket.ordering.presentation.customer;
 
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
-import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import com.B2BMarket.ordering.utils.B2BMarketResourceUtils;
 import io.restassured.RestAssured;
 import io.restassured.path.json.config.JsonPathConfig;
@@ -22,7 +21,8 @@ import java.util.UUID;
 import static io.restassured.config.JsonConfig.jsonConfig;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+@Sql(scripts = "classpath:db/testdata/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class CustomerControllerIT {
 
     @LocalServerPort
@@ -39,14 +39,6 @@ public class CustomerControllerIT {
         RestAssured.port = port;
 
         RestAssured.config().jsonConfig(jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL));
-
-        initDatabase();
-    }
-
-    private void initDatabase() {
-        customerRepository.saveAndFlush(
-                CustomerPersistenceEntityTestDataBuilder.existingCustomer().id(validCustomerId).build()
-        );
     }
 
     @Test

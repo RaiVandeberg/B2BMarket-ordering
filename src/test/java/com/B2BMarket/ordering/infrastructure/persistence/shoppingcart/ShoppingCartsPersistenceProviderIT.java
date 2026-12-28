@@ -11,12 +11,12 @@ import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersis
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityDisassembler;
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomersPersistenceProvider;
 import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +33,7 @@ import static com.B2BMarket.ordering.domain.model.product.ProductTestDataBuilder
         CustomerPersistenceEntityDisassembler.class,
         SpringDataAuditingConfig.class
 })
+@TestPropertySource(properties = "spring.flyway.locations=classpath:db/migration,classpath:db/testdata")
 class ShoppingCartsPersistenceProviderIT {
 
     private final ShoppingCartsPersistenceProvider persistenceProvider;
@@ -46,15 +47,6 @@ class ShoppingCartsPersistenceProviderIT {
         this.persistenceProvider = persistenceProvider;
         this.entityRepository = entityRepository;
         this.customersPersistenceProvider = customersPersistenceProvider;
-    }
-
-    @BeforeEach
-    public void setUp() {
-        if (!customersPersistenceProvider.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-            customersPersistenceProvider.add(
-                    CustomerTestDataBuilder.existingCustomer().build()
-            );
-        }
     }
 
     @Test

@@ -4,9 +4,7 @@ import com.B2BMarket.ordering.application.checkout.BuyNowInput;
 import com.B2BMarket.ordering.application.checkout.BuyNowInputTestDataBuilder;
 import com.B2BMarket.ordering.application.order.query.OrderDetailOutput;
 import com.B2BMarket.ordering.domain.model.order.OrderId;
-import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
-import com.B2BMarket.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import com.B2BMarket.ordering.infrastructure.persistence.order.OrderPersistenceEntity;
 import com.B2BMarket.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
 import com.B2BMarket.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntity;
@@ -40,7 +38,8 @@ import static io.restassured.config.JsonConfig.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 //@AutoConfigureStubRunner(stubsMode = StubRunnerProperties.StubsMode.LOCAL,
 //        ids = "com.e-commerce.b2bmarket:product-catalog:0.0.1-SNAPSHOT:8781")
-@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+@Sql(scripts = "classpath:db/testdata/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class OrderControllerIT {
 
     @LocalServerPort
@@ -71,8 +70,6 @@ public class OrderControllerIT {
 
         RestAssured.config().jsonConfig(jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL));
 
-        initDatabase();
-
         wireMockRapidex = new WireMockServer(options()
                     .port(8782)
                     .usingFilesUnderDirectory("src/test/resources/wiremock/rapidex")
@@ -93,19 +90,6 @@ public class OrderControllerIT {
     public void after() {
         wireMockRapidex.stop();
         wireMockProductCatalog.stop();
-    }
-
-    private void initDatabase() {
-        CustomerPersistenceEntity customer = customerRepository.saveAndFlush(
-                CustomerPersistenceEntityTestDataBuilder.existingCustomer().id(validCustomerId).build()
-        );
-
-        shoppingCartRepository.saveAndFlush(
-                ShoppingCartPersistenceEntityTestDataBuilder.existingShoppingCart()
-                        .id(validShoppingCartId)
-                        .customer(customer)
-                        .build()
-        );
     }
 
     @Test
@@ -216,6 +200,13 @@ public class OrderControllerIT {
 
     @Test
     public void shouldCreateOrderUsingShoppingCart() {
+        shoppingCartRepository.saveAndFlush(
+                ShoppingCartPersistenceEntityTestDataBuilder.existingShoppingCart()
+                        .id(validShoppingCartId)
+                        .customer(customerRepository.getReferenceById(validCustomerId))
+                        .build()
+        );
+
         String json = B2BMarketResourceUtils.readContent("json/create-order-with-shopping-cart.json");
 
         String createdOrderId = RestAssured
