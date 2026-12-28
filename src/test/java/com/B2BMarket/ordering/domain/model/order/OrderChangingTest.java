@@ -16,6 +16,7 @@ public class OrderChangingTest {
         Product product = ProductTestDataBuilder.aProductAltMousePad().build();
         Billing billing = OrderTestDataBuilder.aBilling();
         Shipping shipping = OrderTestDataBuilder.aShipping();
+        CreditCardId creditCardId = new CreditCardId();
 
         // when & then
         Assertions.assertThatCode(() -> {
@@ -23,7 +24,7 @@ public class OrderChangingTest {
             order.changeItemQuantity(order.items().iterator().next().id(), new Quantity(2));
             order.changeBilling(billing);
             order.changeShipping(shipping);
-            order.changePaymentMethod(PaymentMethod.CREDIT_CARD);
+            order.changePaymentMethod(PaymentMethod.CREDIT_CARD, creditCardId);
         }).doesNotThrowAnyException();
 
         Assertions.assertThat(order.items()).hasSize(1);
@@ -75,6 +76,6 @@ public class OrderChangingTest {
         Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).build();
 
         Assertions.assertThatExceptionOfType(OrderCannotBeEditedException.class)
-                .isThrownBy(() -> order.changePaymentMethod(PaymentMethod.GATEWAY_BALANCE));
+                .isThrownBy(() -> order.changePaymentMethod(PaymentMethod.GATEWAY_BALANCE, new CreditCardId()));
     }
 }

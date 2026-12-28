@@ -39,6 +39,11 @@ public class OrderPersistenceEntityAssembler {
         orderPersistenceEntity.setVersion(order.version());
         orderPersistenceEntity.setBilling(assembleBilling(order.billing()));
         orderPersistenceEntity.setShipping(assembleShipping(order.shipping()));
+
+        if (order.creditCardId() != null) {
+            orderPersistenceEntity.setCreditCardId(order.creditCardId().value());
+        }
+
         Set<OrderItemPersistenceEntity>mergeItems = mergeItems(order, orderPersistenceEntity);
         orderPersistenceEntity.replaceItems(mergeItems);
 

@@ -55,7 +55,9 @@ class CheckoutServiceTest {
         Shipping shipping = aShipping();
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
-        Order order = checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod, creditCardId);
 
         Assertions.assertThat(order).isNotNull();
         Assertions.assertThat(order.customerId()).isEqualTo(DEFAULT_CUSTOMER_ID);
@@ -92,7 +94,9 @@ class CheckoutServiceTest {
 
         Shipping shipping = aShipping();
 
-        Order order = checkoutService.checkout(customer, shoppingCart, aBilling(), shipping, PaymentMethod.CREDIT_CARD);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = checkoutService.checkout(customer, shoppingCart, aBilling(), shipping, PaymentMethod.CREDIT_CARD, creditCardId);
 
         Assertions.assertThat(order.shipping()).isEqualTo(shipping.toBuilder().cost(Money.ZERO).build());
         Assertions.assertThat(order.totalAmount()).isEqualTo(new Money("6200.00"));
@@ -106,8 +110,10 @@ class CheckoutServiceTest {
 
         ShoppingCart shoppingCart = aShoppingCart().customerId(new CustomerId()).build();
 
+        CreditCardId creditCardId = new CreditCardId();
+
         Assertions.assertThatThrownBy(() ->
-                        checkoutService.checkout(customer, shoppingCart, aBilling(), aShipping(), PaymentMethod.CREDIT_CARD))
+                        checkoutService.checkout(customer, shoppingCart, aBilling(), aShipping(), PaymentMethod.CREDIT_CARD, creditCardId))
                 .isInstanceOf(ShoppingCartNotBelongsToCustomerException.class);
 
         Assertions.assertThat(shoppingCart.isEmpty()).isFalse();
@@ -125,8 +131,10 @@ class CheckoutServiceTest {
         Shipping shipping = aShipping();
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
+        CreditCardId creditCardId = new CreditCardId();
+
         Assertions.assertThatThrownBy(() ->
-                        checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod))
+                        checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod, creditCardId))
                 .isInstanceOf(ShoppingCartCantProceedToCheckoutException.class);
 
         Assertions.assertThat(shoppingCart.isEmpty()).isFalse();
@@ -144,8 +152,10 @@ class CheckoutServiceTest {
         Shipping shipping = aShipping();
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
+        CreditCardId creditCardId = new CreditCardId();
+
         Assertions.assertThatThrownBy(() ->
-                        checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod))
+                        checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod, creditCardId))
                 .isInstanceOf(ShoppingCartCantProceedToCheckoutException.class);
 
         Assertions.assertThat(shoppingCart.isEmpty()).isTrue();

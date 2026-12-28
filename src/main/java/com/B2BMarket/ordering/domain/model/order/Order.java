@@ -34,6 +34,8 @@ public class Order
     private OrderStatus status;
     private PaymentMethod paymentMethod;
 
+    private CreditCardId creditCardId;
+
     private Set<OrderItem> items;
 
     private Long version;
@@ -42,7 +44,7 @@ public class Order
     public Order(OrderId id, Long version , CustomerId customerId, Money totalAmount, Quantity totalItems,
                  OffsetDateTime placedAt, OffsetDateTime paidAt, OffsetDateTime canceledAt,
                  OffsetDateTime readyAt, Billing billing, Shipping shipping, OrderStatus status,
-                 PaymentMethod paymentMethod, Set<OrderItem> items) {
+                 PaymentMethod paymentMethod, Set<OrderItem> items, CreditCardId creditCardId) {
         this.setId(id);
         this.setCustomerId(customerId);
         this.setTotalAmount(totalAmount);
@@ -57,6 +59,7 @@ public class Order
         this.setPaymentMethod(paymentMethod);
         this.setItems(items);
         this.setVersion(version);
+        this.setCreditCardId(creditCardId);
     }
 
     public static Order draft(CustomerId customerId){
@@ -74,8 +77,8 @@ public class Order
                 null,
                 OrderStatus.DRAFT,
                 null,
-                new HashSet<>()
-
+                new HashSet<>(),
+                null
         );
     }
 
@@ -128,10 +131,14 @@ public class Order
         this.publishDomainEvent(new OrderCanceledEvent(this.id(), this.customerId(), this.canceledAt()));
     }
 
-    public void changePaymentMethod(PaymentMethod paymentMethod){
+    public void changePaymentMethod(PaymentMethod paymentMethod, CreditCardId creditCardId){
         verifyIfChangeable();
         Objects.requireNonNull(paymentMethod);
         this.setPaymentMethod(paymentMethod);
+        if (paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            Objects.requireNonNull(creditCardId);
+            this.setCreditCardId(creditCardId);
+        }
     }
 
     public void changeBilling(Billing billing){
@@ -245,6 +252,10 @@ public class Order
 
     public PaymentMethod paymentMethod() {
         return paymentMethod;
+    }
+
+    public CreditCardId creditCardId() {
+        return creditCardId;
     }
 
     public Set<OrderItem> items() {
@@ -363,6 +374,10 @@ public class Order
 
     private void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    private void setCreditCardId(CreditCardId creditCardId) {
+        this.creditCardId = creditCardId;
     }
 
 

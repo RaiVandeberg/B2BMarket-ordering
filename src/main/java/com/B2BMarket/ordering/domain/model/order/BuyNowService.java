@@ -16,7 +16,8 @@ public class BuyNowService {
     private final CustomerHaveFreeShippingSpecification customerHaveFreeShippingSpecification;
 
     public Order buyNow(Product product, Customer customer, Billing billing,
-                        Shipping shipping, Quantity quantity, PaymentMethod paymentMethod) {
+                        Shipping shipping, Quantity quantity, PaymentMethod paymentMethod,
+                        CreditCardId creditCardId) {
         Objects.requireNonNull(product);
         Objects.requireNonNull(customer);
         Objects.requireNonNull(billing);
@@ -29,7 +30,7 @@ public class BuyNowService {
         Order order = Order.draft(customer.id());
         order.changeBilling(billing);
 
-        order.changePaymentMethod(paymentMethod);
+        order.changePaymentMethod(paymentMethod, creditCardId);
 
         order.addItem(product, quantity);
 

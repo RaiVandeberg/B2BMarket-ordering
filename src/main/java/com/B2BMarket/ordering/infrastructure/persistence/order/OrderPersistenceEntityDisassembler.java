@@ -10,6 +10,7 @@ import com.B2BMarket.ordering.domain.model.commons.Quantity;
 import com.B2BMarket.ordering.domain.model.commons.ZipCode;
 import com.B2BMarket.ordering.domain.model.customer.CustomerId;
 import com.B2BMarket.ordering.domain.model.order.Billing;
+import com.B2BMarket.ordering.domain.model.order.CreditCardId;
 import com.B2BMarket.ordering.domain.model.order.Order;
 import com.B2BMarket.ordering.domain.model.order.OrderId;
 import com.B2BMarket.ordering.domain.model.order.OrderItem;
@@ -31,6 +32,12 @@ import java.util.stream.Collectors;
 public class OrderPersistenceEntityDisassembler {
 
     public Order toDomainEntity(OrderPersistenceEntity persistenceEntity) {
+
+        CreditCardId creditCardId = null;
+        if (persistenceEntity.getCreditCardId() != null) {
+            creditCardId = new CreditCardId(persistenceEntity.getCreditCardId());
+        }
+
         return Order.existing()
                 .id(new OrderId(persistenceEntity.getId()))
                 .customerId(new CustomerId(persistenceEntity.getCustomerId()))
@@ -46,6 +53,7 @@ public class OrderPersistenceEntityDisassembler {
                 .shipping(disassembleShipping(persistenceEntity.getShipping()))
                 .items(disassembleItems(persistenceEntity.getItems()))
                 .version(persistenceEntity.getVersion())
+                .creditCardId(creditCardId)
                 .build();
     }
 

@@ -1,16 +1,12 @@
 package com.B2BMarket.ordering.application.checkout;
 
+import com.B2BMarket.ordering.domain.model.DomainException;
 import com.B2BMarket.ordering.domain.model.commons.ZipCode;
 import com.B2BMarket.ordering.domain.model.customer.Customer;
 import com.B2BMarket.ordering.domain.model.customer.CustomerId;
 import com.B2BMarket.ordering.domain.model.customer.CustomerNotFoundException;
 import com.B2BMarket.ordering.domain.model.customer.Customers;
-import com.B2BMarket.ordering.domain.model.order.Billing;
-import com.B2BMarket.ordering.domain.model.order.CheckoutService;
-import com.B2BMarket.ordering.domain.model.order.Order;
-import com.B2BMarket.ordering.domain.model.order.Orders;
-import com.B2BMarket.ordering.domain.model.order.PaymentMethod;
-import com.B2BMarket.ordering.domain.model.order.Shipping;
+import com.B2BMarket.ordering.domain.model.order.*;
 import com.B2BMarket.ordering.domain.model.order.shipping.OriginAddressService;
 import com.B2BMarket.ordering.domain.model.order.shipping.ShippingCostService;
 import com.B2BMarket.ordering.domain.model.shoppingcart.ShoppingCart;
@@ -58,7 +54,16 @@ public class CheckoutApplicationService {
 
         Billing billing = billingInputDisassembler.toDomainModel(input.getBilling());
 
-        Order order = checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod);
+        CreditCardId creditCardId = null;
+
+        if (paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            if (input.getCreditCardId() == null) {
+                throw new DomainException("Credit card id is required");
+            }
+            creditCardId = new CreditCardId(input.getCreditCardId());
+        }
+
+        Order order = checkoutService.checkout(customer, shoppingCart, billing, shipping, paymentMethod, creditCardId);
 
         orders.add(order);
         shoppingCarts.add(shoppingCart);

@@ -51,7 +51,9 @@ class BuyNowServiceTest {
         Quantity quantity = new Quantity(2);
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
-        Order order = buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod, creditCardId);
 
         Assertions.assertThat(order).isNotNull();
         Assertions.assertThat(order.customerId()).isEqualTo(DEFAULT_CUSTOMER_ID);
@@ -80,7 +82,9 @@ class BuyNowServiceTest {
         Shipping shipping = aShipping();
         Quantity quantity = new Quantity(2);
 
-        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD, creditCardId);
 
         Assertions.assertThat(order.shipping()).isEqualTo(shipping.toBuilder().cost(Money.ZERO).build());
         Assertions.assertThat(order.totalAmount()).isEqualTo(new Money("6000.00"));
@@ -95,7 +99,9 @@ class BuyNowServiceTest {
         Shipping shipping = aShipping();
         Quantity quantity = new Quantity(2);
 
-        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD, creditCardId);
 
         Assertions.assertThat(order.shipping()).isEqualTo(shipping.toBuilder().cost(Money.ZERO).build());
         Assertions.assertThat(order.totalAmount()).isEqualTo(new Money("6000.00"));
@@ -113,7 +119,9 @@ class BuyNowServiceTest {
 
         Mockito.when(orders.salesQuantityByCustomerInYear(Mockito.any(CustomerId.class), Mockito.any(Year.class))).thenReturn(2L);
 
-        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD, creditCardId);
 
         Assertions.assertThat(order.shipping()).isEqualTo(shipping.toBuilder().cost(Money.ZERO).build());
         Assertions.assertThat(order.totalAmount()).isEqualTo(new Money("6000.00"));
@@ -132,7 +140,9 @@ class BuyNowServiceTest {
 
         Mockito.when(orders.salesQuantityByCustomerInYear(Mockito.any(CustomerId.class), Mockito.any(Year.class))).thenReturn(1L);
 
-        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD);
+        CreditCardId creditCardId = new CreditCardId();
+
+        Order order = buyNowService.buyNow(product, customer, aBilling(), shipping, quantity, PaymentMethod.CREDIT_CARD, creditCardId);
 
         Assertions.assertThat(order.shipping()).isEqualTo(shipping);
         Assertions.assertThat(order.totalAmount()).isEqualTo(new Money("6010.00"));
@@ -149,8 +159,10 @@ class BuyNowServiceTest {
         Quantity quantity = new Quantity(1);
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
+        CreditCardId creditCardId = new CreditCardId();
+
         Assertions.assertThatThrownBy(() ->
-                        buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod))
+                        buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod, creditCardId))
                 .isInstanceOf(ProductOutOfStockException.class);
     }
 
@@ -163,8 +175,10 @@ class BuyNowServiceTest {
         Quantity quantity = Quantity.ZERO;
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
+        CreditCardId creditCardId = new CreditCardId();
+
         Assertions.assertThatThrownBy(() ->
-                        buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod))
+                        buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod, creditCardId))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

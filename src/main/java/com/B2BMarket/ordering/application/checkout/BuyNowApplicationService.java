@@ -1,5 +1,6 @@
 package com.B2BMarket.ordering.application.checkout;
 
+import com.B2BMarket.ordering.domain.model.DomainException;
 import com.B2BMarket.ordering.domain.model.commons.Quantity;
 import com.B2BMarket.ordering.domain.model.commons.ZipCode;
 import com.B2BMarket.ordering.domain.model.customer.Customer;
@@ -54,10 +55,17 @@ public class BuyNowApplicationService {
 
         Billing billing = billingInputDisassembler.toDomainModel(input.getBilling());
 
+        CreditCardId creditCardId = null;
 
+        if (paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            if (input.getCreditCardId() == null) {
+                throw new DomainException("Credit card id is required");
+            }
+            creditCardId = new CreditCardId(input.getCreditCardId());
+        }
 
         Order order = buyNowService.buyNow(
-                product, customer, billing, shipping, quantity, paymentMethod
+                product, customer, billing, shipping, quantity, paymentMethod, creditCardId
         );
 
         orders.add(order);

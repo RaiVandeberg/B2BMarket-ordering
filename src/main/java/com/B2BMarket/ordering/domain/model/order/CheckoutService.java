@@ -22,7 +22,8 @@ public class CheckoutService {
                           ShoppingCart shoppingCart,
                           Billing billing,
                           Shipping shipping,
-                          PaymentMethod paymentMethod) {
+                          PaymentMethod paymentMethod,
+                          CreditCardId creditCardId) {
         Objects.requireNonNull(customer);
         Objects.requireNonNull(shoppingCart);
         Objects.requireNonNull(billing);
@@ -47,7 +48,7 @@ public class CheckoutService {
             order.changeShipping(shipping);
         }
 
-        order.changePaymentMethod(paymentMethod);
+        order.changePaymentMethod(paymentMethod, creditCardId);
 
         for (ShoppingCartItem item : shoppingCart.items()) {
             Product product = Product.builder()

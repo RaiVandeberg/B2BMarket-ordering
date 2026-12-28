@@ -93,7 +93,7 @@ class OrderPersistenceEntityAssemblerTest {
     @Test
     void shouldKeepBillingAndShippingNullWhenOrderHasNone() {
         Order order = Order.draft(new CustomerId());
-        order.changePaymentMethod(PaymentMethod.GATEWAY_BALANCE);
+        order.changePaymentMethod(PaymentMethod.GATEWAY_BALANCE, null);
 
         OrderPersistenceEntity orderPersistenceEntity = assembler.fromDomain(order);
 
